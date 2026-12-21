@@ -34,13 +34,15 @@ const PRESETS = [
     env: 'Staging',
     text: 'Pods keep restarting. Use AWS_SECRET_ACCESS_KEY=AKIAEXAMPLEEXAMPLE12 to check the logs.',
   },
-  {
+  
+    {
     label: 'Prod Pod Delete',
     tag: 'RBAC',
-    tone: 'red',
+    tone: 'amber',
     env: 'Production',
-    text: 'kubectl delete pod payments-api-7d9f -n production --force',
+    text: 'kubectl delete pod payments-api-7d9f -n production',
   },
+
 ]
 
 // Backend API integration
