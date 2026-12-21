@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import { CheckCircle2, XCircle, Clock, ShieldAlert, RefreshCw } from "lucide-react";
 
-const API = "http://localhost:5000/api";
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
-export function ApprovalQueue({ role = "SENIOR_ADMIN", onCountChange }) {
+export function ApprovalQueue({ role = "ADMIN", onCountChange }) {
   const [approvals, setApprovals] = useState([]);
   const [notes, setNotes] = useState({});
   const [loading, setLoading] = useState(true);
+
+  const isAdmin = role === "ADMIN" || role === "SENIOR_ADMIN";
 
   const fetchApprovals = async () => {
     setLoading(true);
@@ -29,16 +31,20 @@ export function ApprovalQueue({ role = "SENIOR_ADMIN", onCountChange }) {
 
   const handleDecision = async (id, status) => {
     try {
-      await axios.post(`${API}/approvals/${id}/decide`, {
-        status,
-        reviewer_name: "Aarav Mehta",
-        review_notes:
-          notes[id] ||
-          (status === "APPROVED" ? "Approved by Security Admin" : "Blocked by Security Admin"),
-      });
+      await axios.post(
+        `${API}/approvals/${id}/decide`,
+        {
+          status,
+          reviewer_name: "Aarav Mehta",
+          review_notes:
+            notes[id] ||
+            (status === "APPROVED" ? "Approved by Security Admin" : "Blocked by Security Admin"),
+        },
+        { headers: { "x-user-role": role } }
+      );
       fetchApprovals();
     } catch (err) {
-      alert("Failed to submit decision. Check that backend is running on port 5000.");
+      alert(err.response?.data?.message || "Failed to submit decision. Check backend connection.");
     }
   };
 
@@ -59,11 +65,11 @@ export function ApprovalQueue({ role = "SENIOR_ADMIN", onCountChange }) {
         </button>
       </div>
 
-      {role !== "SENIOR_ADMIN" && (
+      {!isAdmin && (
         <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
           <ShieldAlert className="w-4 h-4 shrink-0" />
           <span>
-            You are viewing as <strong>Junior Engineer</strong>. Click <strong>Switch role</strong> in the top-right navbar to act as <strong>Senior Admin</strong> and approve or reject commands.
+            You are viewing as <strong>Junior Engineer</strong>. Log in as <strong>Senior Admin</strong> to approve or reject commands.
           </span>
         </div>
       )}
@@ -103,7 +109,7 @@ export function ApprovalQueue({ role = "SENIOR_ADMIN", onCountChange }) {
                 {item.expires_at && <span>Expires: {new Date(item.expires_at).toLocaleTimeString()}</span>}
               </div>
 
-              {role === "SENIOR_ADMIN" && (
+              {isAdmin && (
                 <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
                   <input
                     type="text"
