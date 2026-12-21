@@ -262,7 +262,13 @@ function CardHead({ icon, tone, title, subtitle, right, id }) {
 }
 
 // Playground
-function Playground({ role, engineerName, onPending, onIncident }) {
+function Playground({
+  role,
+  engineerName,
+  onPending,
+  onIncident,
+  onClearIncident,
+}) {
   const [engineer, setEngineer] = useState(
     engineerName || 'Rohan Sharma'
   )
@@ -299,6 +305,7 @@ function Playground({ role, engineerName, onPending, onIncident }) {
       }
 
       // SOC incident alert
+      // Existing alerts remain until Reset or Dismiss is clicked.
       if (res.decision === 'BLOCKED' || res.riskScore >= 80) {
         onIncident?.(
           `High-risk threat intercepted in ${environment} (Risk ${res.riskScore}/100) submitted by ${engineer}.`
@@ -322,6 +329,10 @@ function Playground({ role, engineerName, onPending, onIncident }) {
     setCommand('')
     setLatency(null)
     setError('')
+    setCopied(false)
+
+    // Clear SOC incident alert only on Reset
+    onClearIncident?.()
   }
 
   function applyPreset(p) {
@@ -359,8 +370,6 @@ function Playground({ role, engineerName, onPending, onIncident }) {
 
   return (
     <>
-      
-
       <section className="card steps" aria-label="Inspection pipeline">
         <ol>
           {steps.map((s, i) => (
@@ -842,6 +851,7 @@ export default function App() {
             engineerName={currentUser.name}
             onPending={() => setPending((n) => n + 1)}
             onIncident={(msg) => setLatestAlert(msg)}
+            onClearIncident={() => setLatestAlert(null)}
           />
         )}
 
