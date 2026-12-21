@@ -53,8 +53,11 @@ When DevOps engineers paste production crash logs or infrastructure commands int
 ---
 ## 📸 Application Screenshots & Walkthrough
 
+
 ### 1. Zero-Trust Role-Based Authentication
-![Role-Based Login Screen](./screenshots/login.png)
+<img width="1917" height="906" alt="image" src="https://github.com/user-attachments/assets/a1ef8b8d-c32e-4b7f-8bfd-05c19fbacd40" />
+
+
 
 ### 2. Real-Time Command Inspection, DLP Redaction & SOC Alerting
 ![Playground Inspection & DLP Redaction](./screenshots/playground.png)
