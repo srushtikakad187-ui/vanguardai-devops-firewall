@@ -58,7 +58,7 @@ During high-pressure production incidents, engineers copy-paste crash logs and t
   * **Slack Slash-Command Webhook (`POST /api/integrations/slack`):** Inspects `/vanguard <command>` prompts directly from team Slack channels and logs telemetry to MongoDB.
 
 ---
-## 📸 Application Screenshots & Walkthrough
+## Application Screenshots & Walkthrough
 
 
 ### 1. Zero-Trust Role-Based Authentication
@@ -223,3 +223,11 @@ During the development of **VanGuardAI**, the **Code0 VS Code Extension** (`frig
   * Verified that both integrations route directly through `inspectPayload()` so Slack commands and CI/CD pipeline checks obey the exact same MongoDB policies and appear in **Audit & Analytics**.
   * Tested malicious payloads against `/api/integrations/slack` using PowerShell to confirm formatted Slack block alerts (`🚨 BLOCKED`) and database logging.
 * **Final Outcome:** End-to-end command governance extending beyond the web dashboard into CI/CD pipelines and team chat.
+  
+## Known Limitations & Future Improvements
+
+* **Regex-Based Detection vs. Semantic AI Classification:** The firewall engine relies on deterministic regular expressions (`RegExp`) rather than a secondary guardrail LLM or ML classifier. While regex runs in sub-millisecond latency with zero false negatives on known signatures, heavily obfuscated prompt injections (e.g., Base64-encoded instructions or multi-turn social engineering) could bypass static patterns. *Future upgrade:* Pair the fast regex pre-filter with a lightweight semantic guardrail classifier for nuanced intent analysis.
+* **Header-Based RBAC vs. Signed JWT Tokens:** Authentication currently validates role credentials against MongoDB and passes role context via React state and `x-user-role` headers. *Future upgrade:* Issue cryptographically signed `HttpOnly` JWT tokens with `bcrypt` password hashing for tamper-proof session persistence.
+* **Simulated DevOps AI & Execution Runner:** To keep the demo deterministic and runnable without paid third-party API keys or live cloud cluster risk, downstream AI responses (`mockDevOpsAI.js`) and post-approval executions are simulated. *Future upgrade:* Connect modular adapters for live LLM APIs (OpenAI/Gemini) and isolated Kubernetes/AWS SSM execution runners.
+* **Render Free-Tier Cold Starts:** Initial requests after 15 minutes of inactivity experience a ~30–50 second spin-up delay on Render's free tier.
+
