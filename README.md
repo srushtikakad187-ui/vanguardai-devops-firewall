@@ -7,7 +7,7 @@
 ## Live Deployment & Repository Links
 
 * **Live Frontend Console (Vercel):** https://vanguardai-devops-firewall.vercel.app
-* **Live Backend API (Render):** https://vanguardai-backend.onrender.com
+* **Live Backend API (Render):** https://vanguardai-backend.onrender.com/api/health
 * **GitHub Repository:** https://github.com/srushtikakad187-ui/vanguardai-devops-firewall
 
 > **Note on Cold Starts:** The backend runs on Render's free tier and spins down after 15 minutes of inactivity. If the initial sign-in takes ~30–50 seconds, please wait for the container to wake up; subsequent requests execute in milliseconds.
