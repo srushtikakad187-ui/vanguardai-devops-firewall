@@ -51,6 +51,20 @@ When DevOps engineers paste production crash logs or infrastructure commands int
   * **Slack Slash-Command Webhook (`POST /api/integrations/slack`):** Inspects `/vanguard <command>` prompts directly from team Slack channels and logs telemetry to MongoDB.
 
 ---
+## 📸 Application Screenshots & Walkthrough
+
+### 1. Zero-Trust Role-Based Authentication
+![Role-Based Login Screen](./screenshots/login.png)
+
+### 2. Real-Time Command Inspection, DLP Redaction & SOC Alerting
+![Playground Inspection & DLP Redaction](./screenshots/playground.png)
+
+### 3. Human-in-the-Loop (HITL) Production Approval Queue (Admin View)
+![Admin Approval Queue](./screenshots/approvals.png)
+
+### 4. Security Audit Telemetry, Compliance CSV Export & Dynamic Policy Rules
+![Audit Analytics & Policy Rules](./screenshots/audit-policies.png)
+
 
 ## System Architecture
 
