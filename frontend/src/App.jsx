@@ -262,13 +262,7 @@ function CardHead({ icon, tone, title, subtitle, right, id }) {
 }
 
 // Playground
-function Playground({
-  role,
-  engineerName,
-  onPending,
-  onIncident,
-  onClearIncident,
-}) {
+function Playground({ role, engineerName, onPending }) {
   const [engineer, setEngineer] = useState(
     engineerName || 'Rohan Sharma'
   )
@@ -279,13 +273,11 @@ function Playground({
   const [loading, setLoading] = useState(false)
   const [latency, setLatency] = useState(null)
   const [copied, setCopied] = useState(false)
-  const [error, setError] = useState('')
 
   async function handleInspect() {
     if (!command.trim() || loading) return
 
     setLoading(true)
-    setError('')
 
     const start = performance.now()
 
@@ -303,21 +295,8 @@ function Playground({
       if (res.decision === 'PENDING_APPROVAL') {
         onPending?.()
       }
-
-      // SOC incident alert
-      // Existing alerts remain until Reset or Dismiss is clicked.
-      if (res.decision === 'BLOCKED' || res.riskScore >= 80) {
-        onIncident?.(
-          `High-risk threat intercepted in ${environment} (Risk ${res.riskScore}/100) submitted by ${engineer}.`
-        )
-      }
     } catch (e) {
       console.error('Inspection error:', e)
-
-      setError(
-        `Could not reach the firewall API at ${API_URL}. Is the backend running?`
-      )
-
       setResult(null)
     } finally {
       setLoading(false)
@@ -328,11 +307,7 @@ function Playground({
     setResult(null)
     setCommand('')
     setLatency(null)
-    setError('')
     setCopied(false)
-
-    // Clear SOC incident alert only on Reset
-    onClearIncident?.()
   }
 
   function applyPreset(p) {
@@ -340,7 +315,6 @@ function Playground({
     setEnvironment(p.env)
     setResult(null)
     setLatency(null)
-    setError('')
   }
 
   async function copyOutput() {
@@ -495,12 +469,6 @@ function Playground({
               ))}
             </div>
           </div>
-
-          {error && (
-            <div className="alert" role="alert">
-              {error}
-            </div>
-          )}
 
           <div className="actions">
             <button
@@ -712,7 +680,6 @@ export default function App() {
   const [tab, setTab] = useState('playground')
   const [pending, setPending] = useState(0)
   const [currentUser, setCurrentUser] = useState(null)
-  const [latestAlert, setLatestAlert] = useState(null)
 
   if (!currentUser) {
     return (
@@ -794,7 +761,6 @@ export default function App() {
                 setCurrentUser(null)
                 setTab('playground')
                 setPending(0)
-                setLatestAlert(null)
               }}
             >
               <Icon name="swap" size={15} />
@@ -805,53 +771,11 @@ export default function App() {
       </header>
 
       <main className="page">
-        {latestAlert && (
-          <div
-            style={{
-              background: '#0d1530',
-              color: '#fff',
-              borderLeft: '4px solid #ef4444',
-              padding: '12px 18px',
-              borderRadius: '10px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: '12px',
-              fontSize: '13px',
-              marginBottom: '16px',
-            }}
-          >
-            <div>
-              <strong style={{ color: '#f87171' }}>
-                SOC INCIDENT ALERT:
-              </strong>{' '}
-              {latestAlert}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setLatestAlert(null)}
-              style={{
-                background: 'transparent',
-                border: '1px solid #334155',
-                color: '#cbd5e1',
-                borderRadius: '6px',
-                padding: '4px 10px',
-                cursor: 'pointer',
-              }}
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-
         {tab === 'playground' && (
           <Playground
             role={role}
             engineerName={currentUser.name}
             onPending={() => setPending((n) => n + 1)}
-            onIncident={(msg) => setLatestAlert(msg)}
-            onClearIncident={() => setLatestAlert(null)}
           />
         )}
 
