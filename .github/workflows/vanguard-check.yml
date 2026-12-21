@@ -1,0 +1,34 @@
+name: VanGuardAI DevSecOps Command Gate
+
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      command_to_check:
+        description: "Deployment command to inspect"
+        required: true
+        default: "kubectl get pods -n production"
+
+jobs:
+  firewall-inspection:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Inspect Deployment Command via VanGuardAI API
+        env:
+          VANGUARD_API: ${{ secrets.VANGUARD_API_URL }}
+          CMD: ${{ github.event.inputs.command_to_check || 'kubectl apply -f k8s/deployment.yaml' }}
+        run: |
+          API_URL="${VANGUARD_API:-http://localhost:5000/api}"
+          echo "Inspecting command: $CMD"
+          RESPONSE=$(curl -s -X POST "$API_URL/firewall/inspect" \
+            -H "Content-Type: application/json" \
+            -d "{\"engineer_name\":\"GitHub-Actions-CI\",\"environment\":\"production\",\"raw_input\":\"$CMD\"}")
+          echo "Firewall Response: $RESPONSE"
+          if echo "$RESPONSE" | grep -q '"decision":"BLOCKED"'; then
+            echo "::error::VanGuardAI BLOCKED this deployment command!"
+            exit 1
+          fi
