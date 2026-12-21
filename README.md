@@ -16,12 +16,16 @@
 
 ## Role-Based Demo Credentials
 
+
+
 Select the matching **Access Role** from the dropdown on the login screen before signing in:
+
 | Access Role (`Dropdown`) | Name | Corporate Email ID | Password | Privileges |
+| :--- | :--- | :--- | :--- | :--- |
 | **`JUNIOR_ENGINEER`** | Rohan Sharma | `rohan@company.com` | `Rohan@123` | Inspect commands/logs, view sanitized outputs, view audit logs; mutating `production` actions require Admin approval (`403` enforced on privileged routes). |
 | **`ADMIN`** | Aarav Mehta | `aarav@company.com` | `Aarav@123` | Full Playground access, Approve/Reject queued production commands, Create/Toggle live firewall regex rules, and Export Compliance CSV audit trails. |
 
----
+
 
 ## Problem Statement
 
@@ -127,9 +131,12 @@ Open `http://localhost:5173` in your browser.
 
 ---
 
-## API & Integration Reference
+
+
+##  API & Integration Reference
 
 | Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
 | `GET` | `/api/health` | Public | Health check returning server & database status |
 | `POST` | `/api/auth/login` | Public | Authenticates email, password, and selected RBAC role |
 | `POST` | `/api/firewall/inspect` | Authenticated | Inspects raw command/log, redacts secrets, scores risk, and logs verdict |
@@ -140,8 +147,6 @@ Open `http://localhost:5173` in your browser.
 | `GET` | `/api/policies` | Authenticated | Lists all firewall regex rules |
 | `POST` / `PATCH` | `/api/policies` | **`ADMIN` Only** | Creates a new policy or toggles rule status (`403` for non-admins) |
 | `POST` | `/api/integrations/slack` | Webhook | Slack `/vanguard` slash-command handler |
-
----
 
 ## AI Development Experience (Code0 VS Code Extension)
 During the development of **VanGuardAI**, the **Code0 VS Code Extension** (`frigga.code0`) was used as an interactive engineering assistant across backend API design, regex threat modeling, React component refactoring, and debugging. Every AI-generated snippet was independently audited, tested against edge cases, and adapted to meet strict DevSecOps requirements.
